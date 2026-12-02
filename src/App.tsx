@@ -14,7 +14,7 @@ import {
 import type { AnalyzePayload, Diagnostic } from './types/diagnostic';
 
 // 👇 TROQUE AQUI PELO SEU LINK DO RENDER 👇
-const API_URL = 'https://SEU-LINK-DO-RENDER.onrender.com';
+const API_URL = 'https://mirante.onrender.com';
 // 👆 TROQUE AQUI PELO SEU LINK DO RENDER 👆
 
 type AppState =
