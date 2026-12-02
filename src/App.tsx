@@ -78,7 +78,7 @@ export default function App() {
 
       setState({ status: 'loading', stage: 'ai' });
 
-      const response = await fetch(`${API_URL}/api/analyze`, {
+      const response = await fetch('/api/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(requestBody),
