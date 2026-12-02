@@ -13,10 +13,6 @@ import {
 } from './components/MarketingSections';
 import type { AnalyzePayload, Diagnostic } from './types/diagnostic';
 
-// 👇 TROQUE AQUI PELO SEU LINK DO RENDER 👇
-const API_URL = 'https://mirante.onrender.com';
-// 👆 TROQUE AQUI PELO SEU LINK DO RENDER 👆
-
 type AppState =
   | { status: 'idle' }
   | { status: 'loading'; stage: LoadingStage }
@@ -78,7 +74,8 @@ export default function App() {
 
       setState({ status: 'loading', stage: 'ai' });
 
-      const response = await fetch('/api/analyze', {
+      // URL DIRETA DO RENDER AQUI
+      const response = await fetch('https://mirante.onrender.com/api/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(requestBody),
