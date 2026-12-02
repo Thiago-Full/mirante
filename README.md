@@ -52,12 +52,12 @@ bash
 npm run dev
 Acesse http://localhost:5173.
 
+Projeto construído com foco em UX/UI editorial e privacidade de dados.
+
 text
 
----
-
-**Para enviar o README para o GitHub**, salve o arquivo e rode no terminal:
+Depois de salvar o arquivo, rode no terminal:
 ```bash
 git add README.md
-git commit -m "docs: adicionando README profissional"
+git commit -m "docs: atualizando README para o nome Mirante"
 git push origin main
