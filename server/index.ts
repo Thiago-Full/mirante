@@ -58,10 +58,6 @@ if (!GEMINI_API_KEY || GEMINI_API_KEY.trim().length === 0) {
 
 const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
 
-/* -------------------------------------------------------------------------- */
-/*                 SYSTEM PROMPT — ADAPTATIVO AO OBJETIVO                     */
-/* -------------------------------------------------------------------------- */
-
 const SYSTEM_PROMPT = `Você é o VibeLens, um Consultor de Imagem e Estrategista Visual focado em redes sociais. Sua especialidade é fazer o perfil da pessoa comunicar exatamente o que ELA deseja.
 
 DIRETRIZES INVIOLÁVEIS:
@@ -73,10 +69,6 @@ DIRETRIZES INVIOLÁVEIS:
 6. IGNORE O FUNDO DO APP: Ignore o modo escuro/claro do Instagram e foque nas fotos.
 7. PALETA DE CORES REALISTA: Não invente cores. Se a foto é escura e cinzenta, a paleta atual é escura e cinzenta. Recomende cores que HARMONIZEM com a estética identificada e o objetivo.
 8. SUBSTITUIÇÃO DE FOTOS: Diga o que remover e O QUE COLOCAR NO LUGAR. Se sugerir uma foto, deve ser um retrato da pessoa. NUNCA sugira fotos de objetos.`;
-
-/* -------------------------------------------------------------------------- */
-/*                          RESPONSE SCHEMA ESTRITO                          */
-/* -------------------------------------------------------------------------- */
 
 const diagnosticSchema = {
   type: Type.OBJECT,
@@ -152,10 +144,6 @@ const diagnosticSchema = {
   ],
 };
 
-/* -------------------------------------------------------------------------- */
-/*                              VALIDAÇÃO ENTRADA                             */
-/* -------------------------------------------------------------------------- */
-
 function clampNumber(v: unknown, min: number, max: number): number {
   const n = typeof v === 'number' && Number.isFinite(v) ? v : 0;
   return Math.min(max, Math.max(min, n));
@@ -207,10 +195,6 @@ function parseBody(raw: unknown): AnalyzeRequestBody {
   };
 }
 
-/* -------------------------------------------------------------------------- */
-/*                            PROMPT DINÂMICO USUÁRIO                         */
-/* -------------------------------------------------------------------------- */
-
 function buildUserPrompt(body: AnalyzeRequestBody): string {
   const objective = [...body.objectiveChips, body.objectiveText.trim()].filter(Boolean).join(' | ') || 'Não informado';
   const modeLabel = body.mode === 'profile' ? 'AUDITORIA DE PERFIL COMPLETO' : `AUDITORIA DE FOTO INDIVIDUAL (${body.photoTarget})`;
@@ -226,10 +210,6 @@ function buildUserPrompt(body: AnalyzeRequestBody): string {
     'Retorne APENAS o JSON estrito.'
   ].join('\n');
 }
-
-/* -------------------------------------------------------------------------- */
-/*                       VALIDAÇÃO / NORMALIZAÇÃO DA RESPOSTA                 */
-/* -------------------------------------------------------------------------- */
 
 function normalizeHex(value: string): string | null {
   const v = value.trim().replace(/^#/, '').toUpperCase();
@@ -248,15 +228,11 @@ function validateAiResult(raw: unknown): AiDiagnostic {
   const strArray = (v: unknown): string[] => Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.trim().length > 0) : [];
   const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 
-    // Substitua APENAS esta função dentro do validateAiResult
   const getUniqueColors = (arr: string[], fallbackCount: number): string[] => {
     const parsed = arr.map(normalizeHex).filter((v): v is string => v !== null);
     const unique = Array.from(new Set(parsed));
-    
-    // Paleta de fallback caso a IA alucine ou mande menos que o pedido
     const fallbackPalette = ['#1A1A1A', '#6B1D2F', '#F5F5F0', '#4A5568', '#C5A059'];
     let fallbackIndex = 0;
-    
     while (unique.length < fallbackCount) {
       unique.push(fallbackPalette[fallbackIndex % fallbackPalette.length]);
       fallbackIndex++;
@@ -322,10 +298,6 @@ function extractJson(raw: string): unknown {
   return JSON.parse(cleaned);
 }
 
-/* -------------------------------------------------------------------------- */
-/*                     GERAÇÃO DE CONTEÚDO COM FALLBACK                       */
-/* -------------------------------------------------------------------------- */
-
 async function generateContentWithFallback(params: { models: string[]; contents: any; config: any; }) {
   let lastError: unknown;
   for (const model of params.models) {
@@ -351,11 +323,9 @@ async function generateContentWithFallback(params: { models: string[]; contents:
   throw lastError;
 }
 
-/* -------------------------------------------------------------------------- */
-/*                                   SERVIDOR                                 */
-/* -------------------------------------------------------------------------- */
-
 const app = Fastify({ logger: { level: 'info' }, bodyLimit: 25 * 1024 * 1024 });
+
+// CORS TOTALMENTE LIBERADO (Para o deploy funcionar sem estresse)
 await app.register(cors, { origin: true });
 
 app.get('/api/health', async () => ({

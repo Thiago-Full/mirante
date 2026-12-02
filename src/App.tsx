@@ -13,6 +13,10 @@ import {
 } from './components/MarketingSections';
 import type { AnalyzePayload, Diagnostic } from './types/diagnostic';
 
+// 👇 TROQUE AQUI PELO SEU LINK DO RENDER 👇
+const API_URL = 'https://SEU-LINK-DO-RENDER.onrender.com';
+// 👆 TROQUE AQUI PELO SEU LINK DO RENDER 👆
+
 type AppState =
   | { status: 'idle' }
   | { status: 'loading'; stage: LoadingStage }
@@ -25,7 +29,6 @@ export default function App() {
   const [isDark, setIsDark] = useState(false);
   const previewsRef = useRef<string[]>([]);
 
-  // Dark Mode logic
   useEffect(() => {
     const isDarkMode = localStorage.getItem('theme') === 'dark' || 
       (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -75,7 +78,7 @@ export default function App() {
 
       setState({ status: 'loading', stage: 'ai' });
 
-      const response = await fetch('/api/analyze', {
+      const response = await fetch(`${API_URL}/api/analyze`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(requestBody),
@@ -88,7 +91,7 @@ export default function App() {
           : null;
 
         if (response.status >= 500 && !body) {
-          throw new Error('Servidor backend inacessível. Verifique se "npm run dev:server" está rodando.');
+          throw new Error('Servidor backend inacessível. Verifique se o servidor no Render está rodando.');
         }
 
         const baseMessage = body?.error ?? `Falha na análise (HTTP ${response.status}).`;
@@ -121,7 +124,6 @@ export default function App() {
       <Navbar isDark={isDark} toggleTheme={toggleTheme} />
 
       <main id="top" className="mx-auto max-w-[1440px] px-6 pb-24 pt-16 md:pt-24 relative">
-        {/* Glow sutil no topo */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-64 bg-gradient-to-b from-zinc-200/50 to-transparent dark:from-zinc-800/30 pointer-events-none blur-3xl -z-10" />
 
         {!isWorking && state.status !== 'error' && (
