@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  
+  .dark {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-[#FAFAFA] text-[#111827] text-[17px] antialiased;
+    @apply dark:bg-[#09090B] dark:text-[#F4F4F5];
+    text-rendering: optimizeLegibility;
+  }
+}
+
+::selection {
+  @apply bg-[#18181B]/20 text-[#111827];
+}
+
+button, input, textarea {
+  font-family: inherit;
+}
+
+@media print {
+  body {
+    background-color: white !important;
+  }
+  @page {
+    margin: 20mm;
+  }
+}
